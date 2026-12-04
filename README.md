@@ -39,9 +39,15 @@
 - **Colour-coded status:** green when valid, amber when it is time to renew, red when it expires within 30 days or has expired.
 - **Dashboard:** a document-health donut chart, key counters, a 12-month expiry timeline, your closest deadlines, and insights such as average time left.
 - **Home-screen widgets in 4 sizes, built to read at a glance:** *Next* (2×2 ring with the days left), *Glance* (4×2: your most urgent document big, the next three beside it), *List* (4×3 deadlines with colour chips) and *Dashboard* (4×4 status counters plus deadlines). They follow your theme and refresh daily.
-- **Two tabs, everything inside them:** *Dashboard* (what needs attention, document health, 12-month timeline, up next, insights and your **Reminders**) and *Documents* (the full list, filters and **Import from Google / Outlook calendar**). The palette button holds theme, overdue unit, backup and the widget shortcut.
-- **Reminders and alerts (on the Dashboard):** a daily notification that lists everything pending and how long is left. Choose reminders 1 month, 2 weeks, 1 week, 2 days, 1 day before and on the day, plus weekly or daily nagging for overdue items and an optional daily summary. Items due within 2 days, today or overdue arrive as urgent alerts.
-- **Calendar import (on the Documents tab):** pull renewals in from Google Calendar or Outlook, either by reading the calendars on your phone (any account that syncs to it) or from an ICS link or file.
+- **Two tabs, everything inside them:** *Home* and *Documents*. The palette button holds theme, overdue unit, Hijri dates, currency, people and backup.
+  - **Home:** a big countdown for your most urgent document with **Mark renewed** right there, a week strip showing what falls on which day, overall health, items due in 30 days, fees for the next 12 months, what needs attention and your **Reminders**.
+  - **Documents:** search, filters (by person, expiring, repeating), documents grouped by person, a progress bar for each, **swipe right to renew**, and **Import from Google / Outlook calendar**.
+  - **Document page:** big ring and dates (with Hijri if you switch it on), masked document number (tap the eye to show it), renewal fee, renewal period, front and back **photos kept privately on the phone**, a **renewal checklist** and the **renewal history**.
+- **Renewal periods:** anything that renews can repeat every week, month, 3 or 6 months, year, 2 or 5 years, or a custom number of days, weeks, months or years, starting from any date. It follows the calendar: a monthly item starting 31 Jan goes to 28 Feb, 31 Mar, 30 Apr and so on, and leap years are handled. **Mark renewed** moves the date forward automatically, either from the current due date or from the day you renew, and the old date goes into the history (with Undo).
+- **People:** put each document under Me, Wife, Ali… and filter or group by person.
+- **Hijri dates (optional):** show Hijri dates next to the normal ones and enter an expiry date in either calendar (Umm al-Qura).
+- **Reminders and alerts (on Home):** a daily notification that lists everything pending and how long is left. Choose reminders 1 month, 2 weeks, 1 week, 2 days, 1 day before and on the day, plus weekly or daily nagging for overdue items and an optional daily summary. Items due within 2 days, today or overdue arrive as urgent alerts.
+- **Calendar import:** pull renewals in from Google Calendar or Outlook, either by reading the calendars on your phone (any account that syncs to it) or from an ICS link or file.
 - **19 categories with icons** (passport, visa, ID, licence, vehicle, insurance, health, study, work, home, card, plans, warranty, pet, gov, phone, member, utility, other).
 - **Overdue in days, months or years** (or Auto) in Settings.
 - **Backup / restore** of your documents, including pasting one document per line.
@@ -73,7 +79,7 @@ The APK is built in the cloud with GitHub Actions:
 
 | Part | What it does |
 | --- | --- |
-| `www/` | The app itself: plain HTML, CSS and JavaScript with no frameworks. |
+| `www/` | The app itself: plain HTML, CSS and JavaScript with no frameworks. Documents, people and settings live in `localStorage`; photos live in IndexedDB. Every new field is optional, so data saved by older versions loads unchanged. |
 | [Capacitor](https://capacitorjs.com) | Wraps `www/` into a real Android app. |
 | `native/` | The Java code: the four home-screen widgets (`WidgetRenderer` draws them as images), the daily reminder (`Notifier`, `NotifyReceiver`, `BootReceiver`) and the bridge (`WidgetBridgePlugin`) that carries your data, notification and phone-calendar access. |
 | `scripts/add-widget.js` | Adds the four widget sizes to the generated Android project during the build. |
