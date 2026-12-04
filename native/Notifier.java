@@ -23,7 +23,8 @@ import java.util.Set;
 /** Daily reminder: schedules an alarm, then posts one notification that lists what is pending. */
 final class Notifier {
     static final String CH_REMIND = "countly_remind", CH_URGENT = "countly_urgent";
-    static final int NOTIF_ID = 7001, ALARM_ID = 4242;
+    static final int NOTIF_ID = 7001, ALARM_ID = 4242, SNOOZE_ID = 4343;
+    static final String EXTRA_ACT = "countly_act", EXTRA_ID = "countly_id";
 
     private Notifier() {}
 
@@ -99,8 +100,25 @@ final class Notifier {
         return false;
     }
 
-    /** Posts the reminder if something is due (or always when force is true, for the test button). */
+    /** One-off alarm that shows the reminder again later ("Tomorrow" / "Next week" buttons). */
+    static void snooze(Context c, long delayMs) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent in = new Intent(c, NotifyReceiver.class).putExtra("snooze", true);
+            PendingIntent pi = PendingIntent.getBroadcast(c, SNOOZE_ID, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            long at = System.currentTimeMillis() + delayMs;
+            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (Exception ignored) { }
+    }
+
     static void run(Context c, boolean force) {
+        run(c, force, false);
+    }
+
+    /** Posts the reminder if something is due (or always when force is true, for the test button). */
+    static void run(Context c, boolean force, boolean fromSnooze) {
         try {
             Cfg k = cfg(c);
             if (!k.on && !force) return;
@@ -113,7 +131,10 @@ final class Notifier {
                 if (triggered(k, it)) due.add(it);
             }
             if (!force) {
-                if (due.isEmpty() && !(k.summary && !pending.isEmpty())) return;
+                if (fromSnooze) {
+                    if (pending.isEmpty()) return;
+                    if (due.isEmpty()) due.add(pending.get(0));
+                } else if (due.isEmpty() && !(k.summary && !pending.isEmpty())) return;
             }
             if (d.items.isEmpty() && !force) return;
 
@@ -159,6 +180,22 @@ final class Notifier {
                     .setPriority(urgent ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT)
                     .setOnlyAlertOnce(false);
             if (open != null) b.setContentIntent(open);
+            // buttons act on the most urgent item in this reminder
+            WidgetRenderer.Item first = !due.isEmpty() ? due.get(0) : (!pending.isEmpty() ? pending.get(0) : null);
+            if (!force && first != null && first.id != null && first.id.length() > 0) {
+                Intent ri = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                if (ri != null) {
+                    ri.putExtra(EXTRA_ACT, "renew").putExtra(EXTRA_ID, first.id);
+                    b.addAction(0, "✓ Renewed", PendingIntent.getActivity(c, 7101, ri,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                }
+                b.addAction(0, "Tomorrow", PendingIntent.getBroadcast(c, 7102,
+                        new Intent(c, SnoozeReceiver.class).putExtra("ms", 86400000L),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                b.addAction(0, "Next week", PendingIntent.getBroadcast(c, 7103,
+                        new Intent(c, SnoozeReceiver.class).putExtra("ms", 7L * 86400000L),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            }
             nm.notify(NOTIF_ID, b.build());
         } catch (Exception ignored) {
         } finally {

@@ -36,6 +36,7 @@ final class WidgetRenderer {
     private WidgetRenderer() {}
 
     static class Item {
+        String id = "";
         String name;
         int y, m, d;      // expiry date
         int days;         // days left (negative = overdue)
@@ -82,6 +83,7 @@ final class WidgetRenderer {
                     try {
                         JSONObject o = arr.getJSONObject(k);
                         Item it = new Item();
+                        it.id = o.optString("id", "");
                         it.name = o.getString("name");
                         String[] p = o.getString("date").split("-");
                         it.y = Integer.parseInt(p[0]);

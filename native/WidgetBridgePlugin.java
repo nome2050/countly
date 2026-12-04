@@ -58,6 +58,20 @@ public class WidgetBridgePlugin extends Plugin {
         }
     }
 
+    /** The action picked on a reminder notification ("Renewed"), handed to the web app once. */
+    @PluginMethod
+    public void pendingAction(PluginCall call) {
+        JSObject r = new JSObject();
+        String a = MainActivity.pendingAct, id = MainActivity.pendingId;
+        MainActivity.pendingAct = null;
+        MainActivity.pendingId = null;
+        if (a != null && id != null) {
+            r.put("act", a);
+            r.put("id", id);
+        }
+        call.resolve(r);
+    }
+
     // ---------------------------------------------------------------- notifications
     private JSObject notifState() {
         JSObject r = new JSObject();

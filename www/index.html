@@ -1414,6 +1414,10 @@ IDB.open().then(ok=>{
   IDB.keys().then(ks=>{(ks||[]).forEach(k=>{const id=String(k).split(':')[0];if(!docs.some(d=>d.id===id))IDB.del(k).catch(()=>{})})}).catch(()=>{});
 });
 refreshNotif();
+/* action chosen on a reminder notification ("Renewed" opens the Mark renewed sheet for that document) */
+window.countlyPoll=()=>{const p=WB();if(p&&p.pendingAction)p.pendingAction().then(r=>{if(r&&r.act&&r.id)countlyOpen(r.act,r.id)}).catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)countlyPoll()});
+countlyPoll();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

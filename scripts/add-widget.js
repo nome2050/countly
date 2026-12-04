@@ -17,7 +17,7 @@ const w = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.wri
 // 1. Java sources (MainActivity is replaced so it registers the bridge plugin)
 fs.mkdirSync(javaDir, { recursive: true });
 for (const f of ['BaseWidget.java', 'WidgetRenderer.java', 'CountlyWidget.java', 'WidgetNext.java',
-                 'WidgetHealth.java', 'WidgetFull.java', 'Notifier.java', 'NotifyReceiver.java', 'BootReceiver.java',
+                 'WidgetHealth.java', 'WidgetFull.java', 'Notifier.java', 'NotifyReceiver.java', 'SnoozeReceiver.java', 'BootReceiver.java',
                  'WidgetBridgePlugin.java', 'MainActivity.java']) {
   fs.copyFileSync(path.join(root, 'native', f), path.join(javaDir, f));
 }
@@ -126,6 +126,7 @@ if (!xml.includes('.CountlyWidget')) {
   if (!xml.includes('</application>')) { console.error('manifest has no </application>'); process.exit(1); }
   receivers += `
         <receiver android:name=".NotifyReceiver" android:exported="false"/>
+        <receiver android:name=".SnoozeReceiver" android:exported="false"/>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

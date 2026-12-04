@@ -8,6 +8,6 @@ import android.content.Intent;
 public class NotifyReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        Notifier.run(c, false);
+        Notifier.run(c, false, i != null && i.getBooleanExtra("snooze", false));
     }
 }
